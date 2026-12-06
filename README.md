@@ -66,6 +66,8 @@ MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/smartstock
 | `POST` | `/api/products` | Create a product |
 | `PUT` | `/api/products/{id}` | Update a product |
 
+Product IDs are assigned by the API when creating a product. Use the path ID with `PUT` to update an existing product.
+
 ## Next additions
 
 - JWT authentication and role-based authorization

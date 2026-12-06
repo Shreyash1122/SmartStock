@@ -16,7 +16,7 @@ public class ProductController {
   @GetMapping public List<Product> all() { return products.findAll(); }
   @GetMapping("/{id}") public ResponseEntity<Product> byId(@PathVariable String id) { return products.findById(id).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build()); }
   @PostMapping public ResponseEntity<Product> create(@Valid @RequestBody Product product) {
-    Product saved = products.save(product);
+    Product saved = products.save(new Product(null, product.sku(), product.name(), product.category(), product.brand(), product.costPrice(), product.sellingPrice(), product.reorderLevel(), product.status()));
     URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(saved.id()).toUri();
     return ResponseEntity.created(location).body(saved);
   }
