@@ -22,6 +22,8 @@ public class ProductController {
     return ResponseEntity.created(location).body(saved);
   }
   @PutMapping("/{id}") public ResponseEntity<Product> update(@PathVariable String id, @Valid @RequestBody Product product) {
-    return products.existsById(id) ? ResponseEntity.ok(products.save(new Product(id, product.sku(), product.name(), product.category(), product.brand(), product.costPrice(), product.sellingPrice(), product.reorderLevel(), product.status()))) : ResponseEntity.notFound().build();
+    if (!products.existsById(id)) return ResponseEntity.notFound().build();
+    if (products.findBySku(product.sku()).filter(existing -> !id.equals(existing.id())).isPresent()) return ResponseEntity.status(409).build();
+    return ResponseEntity.ok(products.save(new Product(id, product.sku(), product.name(), product.category(), product.brand(), product.costPrice(), product.sellingPrice(), product.reorderLevel(), product.status())));
   }
 }

@@ -15,6 +15,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -46,6 +47,19 @@ class ProductControllerTest {
     when(products.findBySku("LAP-001")).thenReturn(Optional.of(new Product("existing-id", "LAP-001", "Laptop", "Computers", null, 800, 1000, 5, ProductStatus.ACTIVE)));
 
     mvc.perform(post("/api/products")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"sku\":\"LAP-001\",\"name\":\"Laptop\",\"category\":\"Computers\",\"costPrice\":800,\"sellingPrice\":1000,\"reorderLevel\":5}"))
+        .andExpect(status().isConflict());
+
+    Mockito.verify(products, Mockito.never()).save(any());
+  }
+
+  @Test
+  void updateRejectsSkuUsedByAnotherProduct() throws Exception {
+    when(products.existsById("product-id")).thenReturn(true);
+    when(products.findBySku("LAP-001")).thenReturn(Optional.of(new Product("other-id", "LAP-001", "Laptop", "Computers", null, 800, 1000, 5, ProductStatus.ACTIVE)));
+
+    mvc.perform(put("/api/products/product-id")
             .contentType(MediaType.APPLICATION_JSON)
             .content("{\"sku\":\"LAP-001\",\"name\":\"Laptop\",\"category\":\"Computers\",\"costPrice\":800,\"sellingPrice\":1000,\"reorderLevel\":5}"))
         .andExpect(status().isConflict());
