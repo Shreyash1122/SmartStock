@@ -16,6 +16,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -65,5 +66,23 @@ class ProductControllerTest {
         .andExpect(status().isConflict());
 
     Mockito.verify(products, Mockito.never()).save(any());
+  }
+
+  @Test
+  void deleteRemovesExistingProduct() throws Exception {
+    when(products.existsById("product-id")).thenReturn(true);
+
+    mvc.perform(delete("/api/products/product-id"))
+        .andExpect(status().isNoContent());
+
+    Mockito.verify(products).deleteById("product-id");
+  }
+
+  @Test
+  void deleteReturnsNotFoundForUnknownProduct() throws Exception {
+    mvc.perform(delete("/api/products/missing-id"))
+        .andExpect(status().isNotFound());
+
+    Mockito.verify(products, Mockito.never()).deleteById(any());
   }
 }

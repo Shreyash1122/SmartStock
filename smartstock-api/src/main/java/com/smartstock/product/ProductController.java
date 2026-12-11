@@ -26,4 +26,9 @@ public class ProductController {
     if (products.findBySku(product.sku()).filter(existing -> !id.equals(existing.id())).isPresent()) return ResponseEntity.status(409).build();
     return ResponseEntity.ok(products.save(new Product(id, product.sku(), product.name(), product.category(), product.brand(), product.costPrice(), product.sellingPrice(), product.reorderLevel(), product.status())));
   }
+  @DeleteMapping("/{id}") public ResponseEntity<Void> delete(@PathVariable String id) {
+    if (!products.existsById(id)) return ResponseEntity.notFound().build();
+    products.deleteById(id);
+    return ResponseEntity.noContent().build();
+  }
 }

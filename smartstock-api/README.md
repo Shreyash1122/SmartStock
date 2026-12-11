@@ -6,4 +6,6 @@ Run a local MongoDB instance, then start the API with `mvn spring-boot:run`. The
 
 Product SKUs must be unique. Creating or updating a product with another product's SKU returns `409 Conflict`.
 
+Delete a product with `DELETE /api/products/{id}`. The API returns `204 No Content` on success and `404 Not Found` when the product does not exist.
+
 Set `MONGODB_URI` when using MongoDB Atlas or another non-local database.
