@@ -65,6 +65,7 @@ MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/smartstock
 | `GET` | `/api/products/{id}` | Get one product |
 | `POST` | `/api/products` | Create a product |
 | `PUT` | `/api/products/{id}` | Update a product |
+| `DELETE` | `/api/products/{id}` | Delete a product |
 
 Product IDs are assigned by the API when creating a product. Use the path ID with `PUT` to update an existing product.
 

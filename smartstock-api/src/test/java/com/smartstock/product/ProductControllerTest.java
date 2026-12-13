@@ -17,13 +17,25 @@ import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(ProductController.class)
 class ProductControllerTest {
   @Autowired private MockMvc mvc;
   @MockBean private ProductRepository products;
+
+  @Test
+  void byIdReturnsTheRequestedProduct() throws Exception {
+    when(products.findById("product-id")).thenReturn(Optional.of(new Product("product-id", "LAP-001", "Laptop", "Computers", "Acme", 800, 1000, 5, ProductStatus.ACTIVE)));
+
+    mvc.perform(get("/api/products/product-id"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.id").value("product-id"))
+        .andExpect(jsonPath("$.sku").value("LAP-001"));
+  }
 
   @Test
   void createIgnoresClientSuppliedId() throws Exception {
