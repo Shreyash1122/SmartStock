@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -28,7 +29,11 @@ public class ProductController {
   }
   @DeleteMapping("/{id}") public ResponseEntity<Void> delete(@PathVariable String id) {
     if (!products.existsById(id)) return ResponseEntity.notFound().build();
-    products.deleteById(id);
+    try {
+      products.deleteById(id);
+    } catch (EmptyResultDataAccessException exception) {
+      return ResponseEntity.notFound().build();
+    }
     return ResponseEntity.noContent().build();
   }
 }

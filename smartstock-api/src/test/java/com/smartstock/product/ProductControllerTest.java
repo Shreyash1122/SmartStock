@@ -11,6 +11,7 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -96,5 +97,14 @@ class ProductControllerTest {
         .andExpect(status().isNotFound());
 
     Mockito.verify(products, Mockito.never()).deleteById(any());
+  }
+
+  @Test
+  void deleteReturnsNotFoundWhenProductIsRemovedConcurrently() throws Exception {
+    when(products.existsById("product-id")).thenReturn(true);
+    Mockito.doThrow(new EmptyResultDataAccessException(1)).when(products).deleteById("product-id");
+
+    mvc.perform(delete("/api/products/product-id"))
+        .andExpect(status().isNotFound());
   }
 }
