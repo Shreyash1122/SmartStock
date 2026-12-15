@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -69,6 +70,16 @@ class ProductControllerTest {
   }
 
   @Test
+  void createReturnsConflictWhenSkuIsAddedConcurrently() throws Exception {
+    when(products.save(any())).thenThrow(new DuplicateKeyException("duplicate SKU"));
+
+    mvc.perform(post("/api/products")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"sku\":\"LAP-001\",\"name\":\"Laptop\",\"category\":\"Computers\",\"costPrice\":800,\"sellingPrice\":1000,\"reorderLevel\":5}"))
+        .andExpect(status().isConflict());
+  }
+
+  @Test
   void updateRejectsSkuUsedByAnotherProduct() throws Exception {
     when(products.existsById("product-id")).thenReturn(true);
     when(products.findBySku("LAP-001")).thenReturn(Optional.of(new Product("other-id", "LAP-001", "Laptop", "Computers", null, 800, 1000, 5, ProductStatus.ACTIVE)));
@@ -79,6 +90,17 @@ class ProductControllerTest {
         .andExpect(status().isConflict());
 
     Mockito.verify(products, Mockito.never()).save(any());
+  }
+
+  @Test
+  void updateReturnsConflictWhenSkuIsAddedConcurrently() throws Exception {
+    when(products.existsById("product-id")).thenReturn(true);
+    when(products.save(any())).thenThrow(new DuplicateKeyException("duplicate SKU"));
+
+    mvc.perform(put("/api/products/product-id")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"sku\":\"LAP-001\",\"name\":\"Laptop\",\"category\":\"Computers\",\"costPrice\":800,\"sellingPrice\":1000,\"reorderLevel\":5}"))
+        .andExpect(status().isConflict());
   }
 
   @Test
