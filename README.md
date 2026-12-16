@@ -67,7 +67,7 @@ MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/smartstock
 | `PUT` | `/api/products/{id}` | Update a product |
 | `DELETE` | `/api/products/{id}` | Delete a product |
 
-Product IDs are assigned by the API when creating a product. Use the path ID with `PUT` to update an existing product.
+Product IDs are assigned by the API when creating a product. Use the path ID with `PUT` to update an existing product. Product listings are returned alphabetically by name.
 
 ## Next additions
 
