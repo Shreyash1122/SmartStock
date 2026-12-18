@@ -16,7 +16,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 public class ProductController {
   private final ProductRepository products;
   public ProductController(ProductRepository products) { this.products = products; }
-  @GetMapping public List<Product> all() { return products.findAll(Sort.by("name").ascending()); }
+  @GetMapping public List<Product> all() { return products.findAll(Sort.by("name").ascending().and(Sort.by("sku").ascending())); }
   @GetMapping("/{id}") public ResponseEntity<Product> byId(@PathVariable String id) { return products.findById(id).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build()); }
   @PostMapping public ResponseEntity<Product> create(@Valid @RequestBody Product product) {
     if (products.findBySku(product.sku()).isPresent()) return ResponseEntity.status(409).build();

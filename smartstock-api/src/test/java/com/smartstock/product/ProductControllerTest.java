@@ -31,15 +31,18 @@ class ProductControllerTest {
   @MockBean private ProductRepository products;
 
   @Test
-  void allUsesAlphabeticalNameSort() throws Exception {
-    when(products.findAll(org.springframework.data.domain.Sort.by("name").ascending())).thenReturn(List.of(
-        new Product("laptop-id", "LAP-001", "Laptop", "Computers", null, 800, 1000, 5, ProductStatus.ACTIVE),
+  void allUsesAlphabeticalNameAndSkuSort() throws Exception {
+    when(products.findAll(org.springframework.data.domain.Sort.by("name").ascending().and(org.springframework.data.domain.Sort.by("sku").ascending()))).thenReturn(List.of(
+        new Product("laptop-a", "LAP-001", "Laptop", "Computers", null, 800, 1000, 5, ProductStatus.ACTIVE),
+        new Product("laptop-b", "LAP-002", "Laptop", "Computers", null, 800, 1000, 5, ProductStatus.ACTIVE),
         new Product("mouse-id", "MOU-001", "Mouse", "Accessories", null, 20, 30, 5, ProductStatus.ACTIVE)));
 
     mvc.perform(get("/api/products"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$[0].name").value("Laptop"))
-        .andExpect(jsonPath("$[1].name").value("Mouse"));
+        .andExpect(jsonPath("$[0].sku").value("LAP-001"))
+        .andExpect(jsonPath("$[1].sku").value("LAP-002"))
+        .andExpect(jsonPath("$[2].name").value("Mouse"));
   }
 
   @Test
