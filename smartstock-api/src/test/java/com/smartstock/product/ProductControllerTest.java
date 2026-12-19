@@ -56,6 +56,12 @@ class ProductControllerTest {
   }
 
   @Test
+  void byIdReturnsNotFoundForUnknownProduct() throws Exception {
+    mvc.perform(get("/api/products/missing-id"))
+        .andExpect(status().isNotFound());
+  }
+
+  @Test
   void createIgnoresClientSuppliedId() throws Exception {
     when(products.save(any())).thenAnswer(invocation -> {
       Product product = invocation.getArgument(0);
