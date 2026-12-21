@@ -37,8 +37,12 @@ function directionFromKey(key) {
 }
 
 function readBestScore() {
-  const saved = Number.parseInt(window.localStorage.getItem(BEST_SCORE_KEY) ?? "0", 10);
-  return Number.isFinite(saved) ? saved : 0;
+  try {
+    const saved = Number.parseInt(window.localStorage.getItem(BEST_SCORE_KEY) ?? "0", 10);
+    return Number.isFinite(saved) ? saved : 0;
+  } catch {
+    return 0;
+  }
 }
 
 function syncBestScore(nextScore) {
@@ -47,7 +51,11 @@ function syncBestScore(nextScore) {
   }
 
   bestScore = nextScore;
-  window.localStorage.setItem(BEST_SCORE_KEY, String(bestScore));
+  try {
+    window.localStorage.setItem(BEST_SCORE_KEY, String(bestScore));
+  } catch {
+    // Keep the current run playable when browser storage is unavailable.
+  }
 }
 
 function getTickMs() {
