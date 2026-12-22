@@ -60,6 +60,15 @@ test("queueDirection prevents reversing into itself", () => {
   assert.equal(turned.queuedDirection, "up");
 });
 
+test("queueDirection keeps the first turn until the next game tick", () => {
+  const state = createInitialState({ width: 10, height: 10 });
+  const turned = queueDirection(state, "up");
+
+  assert.equal(queueDirection(turned, "down"), turned);
+  assert.equal(queueDirection(turned, "left"), turned);
+  assert.equal(step(turned).direction, "up");
+});
+
 test("collision with boundary sets game over", () => {
   const state = {
     ...createInitialState({ width: 4, height: 4 }),
