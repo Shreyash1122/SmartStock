@@ -115,6 +115,7 @@ function render() {
 
 document.addEventListener("keydown", (event) => {
   if (event.key === " ") {
+    event.preventDefault();
     if (event.repeat) return;
     state = togglePause(state);
     render();
