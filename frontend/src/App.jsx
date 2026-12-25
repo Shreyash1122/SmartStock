@@ -18,7 +18,8 @@ export default function App(){
  const toast=x=>{clearTimeout(toastTimeout.current);setNotice(x);toastTimeout.current=setTimeout(()=>setNotice(""),2500)};
  const submit=e=>{e.preventDefault();if(modal==="transfer"&&transfer.from===transfer.to){toast("Choose different source and destination warehouses.");return;}setModal("");toast(modal==="transfer"?`${transfer.qty} Dell Inspiron 15 units requested for transfer.`:"Stock receipt saved successfully.")};
  const lowStockProducts=products.filter(p=>p[3]<p[4]);
- const filtered=products.filter(p=>p[0].toLowerCase().includes(query.toLowerCase())&&(!warehouseFilter||p[2]===warehouseFilter));
+ const normalizedQuery=query.trim().toLowerCase();
+ const filtered=products.filter(p=>(p[0].toLowerCase().includes(normalizedQuery)||p[1].toLowerCase().includes(normalizedQuery))&&(!warehouseFilter||p[2]===warehouseFilter));
  return <div className="app">
   <aside><div className="brand"><b><i/><i/><i/></b>smartstock</div><div className="workspace"><strong>N</strong><span><b>Northstar Retail</b><small>Enterprise plan</small></span><em>⌄</em></div><nav>{nav.map(([group,name,icon],i)=><div key={name}>{(i===0||nav[i-1][0]!==group)&&<label>{group}</label>}<button className={page===name?"active":""} onClick={()=>setPage(name)}><i>{icon}</i><span>{name}</span>{name==="Stock transfers"&&<em>2</em>}</button></div>)}</nav><div className="profile"><div>AS</div><span><b>Aisha Sharma</b><small>Operations manager</small></span></div></aside>
   <main><header><div className="crumb">Operations　/　<b>{page}</b></div><div><button className="round">⌕</button><button className="round">♧<i/></button><button className="date">▣　01 Sep — 30 Sep 2026　⌄</button></div></header>
