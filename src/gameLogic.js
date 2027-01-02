@@ -15,11 +15,13 @@ const OPPOSITES = {
 export function createInitialState(options = {}) {
   const width = options.width ?? 20;
   const height = options.height ?? 20;
-  const snake = [
-    { x: Math.floor(width / 2), y: Math.floor(height / 2) },
-    { x: Math.floor(width / 2) - 1, y: Math.floor(height / 2) },
-    { x: Math.floor(width / 2) - 2, y: Math.floor(height / 2) }
-  ];
+  if (!Number.isInteger(width) || width < 3 || !Number.isInteger(height) || height < 1) {
+    throw new RangeError("Board width must be an integer of at least 3 and height an integer of at least 1.");
+  }
+
+  const headX = Math.max(2, Math.floor(width / 2));
+  const headY = Math.floor(height / 2);
+  const snake = [0, 1, 2].map((offset) => ({ x: headX - offset, y: headY }));
 
   return {
     width,

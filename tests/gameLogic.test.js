@@ -17,6 +17,23 @@ test("step moves snake in current direction", () => {
   assert.equal(next.gameOver, false);
 });
 
+test("initial snake fits on the narrowest supported board", () => {
+  const state = createInitialState({ width: 3, height: 1 });
+
+  assert.deepEqual(state.snake, [{ x: 2, y: 0 }, { x: 1, y: 0 }, { x: 0, y: 0 }]);
+});
+
+test("initial state rejects dimensions that cannot hold the starting snake", () => {
+  for (const dimensions of [
+    { width: 2, height: 10 },
+    { width: 10, height: 0 },
+    { width: 3.5, height: 10 },
+    { width: 10, height: 2.5 }
+  ]) {
+    assert.throws(() => createInitialState(dimensions), RangeError);
+  }
+});
+
 test("snake grows and score increments when eating food", () => {
   const base = createInitialState({ width: 10, height: 10 });
   const state = {
@@ -32,7 +49,9 @@ test("snake grows and score increments when eating food", () => {
 
 test("eating the last open cell ends the game as a win", () => {
   const state = {
-    ...createInitialState({ width: 2, height: 2 }),
+    ...createInitialState(),
+    width: 2,
+    height: 2,
     snake: [
       { x: 1, y: 0 },
       { x: 0, y: 0 },
